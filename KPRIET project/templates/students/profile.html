@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — KPRIET Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-id-card"></i> Student Analytics</h1>
+  <div style="display:flex;gap:12px">
+    <a href="{{ url_for('student_edit', id=student.id) }}" class="btn btn-secondary"><i class="fas fa-edit"></i> Edit Bio</a>
+    <a href="{{ url_for('grade_report', student_id=student.id) }}" class="btn btn-primary"><i class="fas fa-file-pdf"></i> View Report Card</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:28px;border-bottom:4px solid var(--kpr-blue)">
+  <div class="profile-header">
+    <div class="profile-avatar"><i class="fas fa-user-graduate"></i></div>
+    <div class="profile-info">
+      <h2 style="font-size:1.6rem;margin-bottom:4px">{{ student.name }}</h2>
+      <div class="meta" style="font-size:1rem">
+        <span style="margin-right:20px"><i class="fas fa-hashtag" style="color:var(--kpr-green)"></i> {{ student.roll_number }}</span>
+        <span><i class="fas fa-school" style="color:var(--kpr-blue-light)"></i> {{ student.school_class.display_name }}</span>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="val">{{ att_pct }}%</div>
+          <div class="lbl">Attendance</div>
+        </div>
+        <div class="profile-stat">
+          <div class="val">{{ present }} / {{ total_att }}</div>
+          <div class="lbl">Days Attended</div>
+        </div>
+        <div class="profile-stat">
+          <div class="val">{{ grades|length }}</div>
+          <div class="lbl">Exams Taken</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-circle-info"></i> Personal Information</h3></div>
+    <table style="border:none">
+      <tr><td style="color:var(--text-muted);font-weight:600;width:140px"><i class="fas fa-venus-mars"></i> Gender</td><td>{{ student.gender or '—' }}</td></tr>
+      <tr><td style="color:var(--text-muted);font-weight:600"><i class="fas fa-cake-candles"></i> Birth Date</td><td>{{ student.dob or '—' }}</td></tr>
+      <tr><td style="color:var(--text-muted);font-weight:600"><i class="fas fa-user-group"></i> Guardian</td><td>{{ student.parent_name or '—' }}</td></tr>
+      <tr><td style="color:var(--text-muted);font-weight:600"><i class="fas fa-phone-volume"></i> Contact</td><td>{{ student.parent_phone or '—' }}</td></tr>
+      <tr><td style="color:var(--text-muted);font-weight:600"><i class="fas fa-location-dot"></i> Address</td><td>{{ student.address or '—' }}</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-chart-pie"></i> Attendance Overview</h3></div>
+    <div style="padding:10px 0">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:0.85rem;color:var(--text-secondary)">Consistency Level</span>
+          <span style="font-weight:700;color:var(--kpr-green)">{{ att_pct }}%</span>
+      </div>
+      <div class="progress-bar" style="height:12px">
+        <div class="fill" style="width:{{ att_pct }}%"></div>
+      </div>
+      <p style="margin-top:16px;font-size:0.82rem;color:var(--text-muted);line-height:1.4">
+        <i class="fas fa-circle-check" style="color:var(--kpr-green);margin-right:4px"></i> 
+        Student has maintained a {{ att_pct }}% presence in academic sessions for the current semester.
+      </p>
+    </div>
+  </div>
+</div>
+
+{% if grades %}
+<div class="card" style="margin-top:28px">
+  <div class="card-header">
+    <h3><i class="fas fa-award" style="color:var(--orange)"></i> Recent Academic Performance</h3>
+  </div>
+  <div class="table-wrapper" style="border:none">
+    <table>
+      <thead><tr><th>Assessment</th><th>Course</th><th>Score</th><th>Achievement</th></tr></thead>
+      <tbody>
+      {% for g in grades[:8] %}
+      <tr>
+        <td style="font-weight:600">{{ g.exam_name }}</td>
+        <td><i class="fas fa-book-open" style="color:var(--kpr-blue-light);margin-right:6px"></i> {{ g.subject.name }}</td>
+        <td>
+            <div style="display:flex;align-items:center;gap:10px">
+                <div class="progress-bar" style="width:70px">
+                    <div class="fill" style="width:{{ g.percentage }}%"></div>
+                </div>
+                {{ g.marks_obtained }} / {{ g.max_marks }}
+            </div>
+        </td>
+        <td>
+          <span class="badge {% if g.percentage >= 75 %}badge-present{% elif g.percentage >= 40 %}badge-late{% else %}badge-absent{% endif %}">
+            {{ g.percentage }}%
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

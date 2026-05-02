@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Students — KPRIET{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <img src="{{ url_for('static', filename='images/students-campus.png') }}" class="header-img" alt="">
+    <i class="fas fa-user-graduate"></i> Students
+  </h1>
+  <a href="{{ url_for('student_add') }}" class="btn btn-primary" id="add-student-btn">
+    <i class="fas fa-plus"></i> Add Student
+  </a>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <input type="text" name="search" class="form-control" placeholder="🔍 Search by name..."
+           value="{{ search }}" id="search-students">
+    <select name="class_id" class="form-control" id="filter-class">
+      <option value="">All Classes</option>
+      {% for c in classes %}
+      <option value="{{ c.id }}" {% if class_filter == c.id|string %}selected{% endif %}>{{ c.display_name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-secondary" type="submit"><i class="fas fa-search"></i> Filter</button>
+  </form>
+</div>
+
+{% if students %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr><th>Roll No</th><th>Name</th><th>Class</th><th>Gender</th><th>Parent Phone</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for s in students %}
+      <tr>
+        <td><i class="fas fa-hashtag" style="color:var(--kpr-blue-light);margin-right:4px;font-size:0.7rem"></i>{{ s.roll_number }}</td>
+        <td><a href="{{ url_for('student_profile', id=s.id) }}"><i class="fas fa-user-circle" style="color:var(--kpr-green);margin-right:6px"></i>{{ s.name }}</a></td>
+        <td><i class="fas fa-door-open" style="color:var(--text-muted);margin-right:4px;font-size:0.75rem"></i>{{ s.school_class.display_name }}</td>
+        <td><span class="badge badge-{{ s.gender|lower if s.gender else 'male' }}"><i class="fas {% if s.gender == 'Female' %}fa-venus{% else %}fa-mars{% endif %}"></i> {{ s.gender or '—' }}</span></td>
+        <td><i class="fas fa-phone" style="color:var(--text-muted);margin-right:4px;font-size:0.7rem"></i>{{ s.parent_phone or '—' }}</td>
+        <td class="actions">
+          <a href="{{ url_for('student_edit', id=s.id) }}" class="btn btn-secondary btn-icon" title="Edit"><i class="fas fa-pen"></i></a>
+          <form method="POST" action="{{ url_for('student_delete', id=s.id) }}" onsubmit="return confirm('Delete this student?')">
+            <button class="btn btn-danger btn-icon" title="Delete"><i class="fas fa-trash"></i></button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty-state">
+  <i class="fas fa-user-graduate"></i>
+  <h3>No students found</h3>
+  <p>Add your first student to get started</p>
+</div>
+{% endif %}
+{% endblock %}

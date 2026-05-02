@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Classes — KPRIET{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <img src="{{ url_for('static', filename='images/library.png') }}" class="header-img" alt="">
+    <i class="fas fa-school"></i> Classes & Subjects
+  </h1>
+  <a href="{{ url_for('class_add') }}" class="btn btn-primary" id="add-class-btn"><i class="fas fa-plus"></i> Add Class</a>
+</div>
+
+{% if classes %}
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+  {% for c in classes %}
+  <div class="card">
+    <div class="card-header">
+      <h3>
+        <i class="fas fa-door-open" style="color:var(--kpr-blue-light)"></i> 
+        {{ c.display_name }}
+      </h3>
+      <div class="actions">
+        <a href="{{ url_for('class_edit', id=c.id) }}" class="btn btn-secondary btn-icon btn-sm"><i class="fas fa-pen"></i></a>
+        <form method="POST" action="{{ url_for('class_delete', id=c.id) }}" onsubmit="return confirm('Delete this class and all its data?')">
+          <button class="btn btn-danger btn-icon btn-sm"><i class="fas fa-trash"></i></button>
+        </form>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:14px">
+      <span class="badge badge-present"><i class="fas fa-users"></i> {{ c.students|length }} Students</span>
+      <span class="badge badge-late"><i class="fas fa-book"></i> {{ c.subjects|length }} Subjects</span>
+    </div>
+    {% if c.subjects %}
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
+      {% for s in c.subjects %}
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--bg-input);border-radius:20px;font-size:0.78rem;border:1px solid var(--border)">
+        <i class="fas fa-book-open" style="color:var(--kpr-blue-light);font-size:0.7rem"></i>
+        {{ s.name }}
+        <form method="POST" action="{{ url_for('subject_delete', id=s.id) }}" style="display:inline">
+          <button style="background:none;border:none;color:var(--red);cursor:pointer;font-size:0.7rem;padding:0;margin-left:4px"><i class="fas fa-times-circle"></i></button>
+        </form>
+      </span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <form method="POST" action="{{ url_for('subject_add') }}" style="display:flex;gap:8px;border-top:1px solid var(--border);padding-top:16px">
+      <input type="hidden" name="class_id" value="{{ c.id }}">
+      <div style="position:relative;flex:1">
+        <i class="fas fa-plus-circle" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem"></i>
+        <input type="text" name="name" class="form-control" placeholder="Add subject..." required style="width:100%;padding:8px 12px 8px 32px;font-size:0.8rem">
+      </div>
+      <button class="btn btn-success btn-sm"><i class="fas fa-plus"></i></button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state"><i class="fas fa-school"></i><h3>No classes yet</h3><p>Create your first class</p></div>
+{% endif %}
+{% endblock %}

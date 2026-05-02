@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — KPRIET{% endblock %}
+{% block content %}
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+  <img src="{{ url_for('static', filename='images/campus.png') }}" alt="KPRIET Campus">
+  <div class="hero-overlay">
+    <div class="hero-text">
+      <h2><i class="fas fa-building-columns"></i> Welcome to KPRIET Management Portal</h2>
+      <p>KPR Institute of Engineering and Technology — Coimbatore</p>
+    </div>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i class="fas fa-user-graduate"></i></div>
+    <div class="stat-info">
+      <h4>Total Students</h4>
+      <div class="stat-number">{{ total_students }}</div>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green"><i class="fas fa-chalkboard-teacher"></i></div>
+    <div class="stat-info">
+      <h4>Total Teachers</h4>
+      <div class="stat-number">{{ total_teachers }}</div>
+    </div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i class="fas fa-school"></i></div>
+    <div class="stat-info">
+      <h4>Total Classes</h4>
+      <div class="stat-number">{{ total_classes }}</div>
+    </div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon purple"><i class="fas fa-book-open"></i></div>
+    <div class="stat-info">
+      <h4>Total Subjects</h4>
+      <div class="stat-number">{{ total_subjects }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <a href="{{ url_for('student_add') }}" class="quick-action">
+    <i class="fas fa-user-plus"></i> Add Student
+  </a>
+  <a href="{{ url_for('teacher_add') }}" class="quick-action">
+    <i class="fas fa-person-chalkboard"></i> Add Teacher
+  </a>
+  <a href="{{ url_for('attendance_mark') }}" class="quick-action">
+    <i class="fas fa-clipboard-check"></i> Mark Attendance
+  </a>
+  <a href="{{ url_for('grade_entry') }}" class="quick-action">
+    <i class="fas fa-pen-to-square"></i> Enter Grades
+  </a>
+  <a href="{{ url_for('class_add') }}" class="quick-action">
+    <i class="fas fa-plus-circle"></i> New Class
+  </a>
+</div>
+
+<div class="grid-2">
+  <!-- Attendance Today -->
+  <div class="card">
+    <div class="card-header">
+      <h3>
+        <img src="{{ url_for('static', filename='images/classroom.png') }}" class="section-img" alt="">
+        Today's Attendance
+      </h3>
+    </div>
+    {% set total_today = today_present + today_absent + today_late %}
+    {% if total_today > 0 %}
+    <div class="chart-container">
+      <canvas id="attChart"></canvas>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-day"></i>
+      <h3>No attendance recorded today</h3>
+      <p>Mark attendance to see the chart</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Students -->
+  <div class="card">
+    <div class="card-header">
+      <h3>
+        <img src="{{ url_for('static', filename='images/students-campus.png') }}" class="section-img" alt="">
+        Recent Students
+      </h3>
+      <a href="{{ url_for('student_list') }}" class="btn btn-secondary btn-sm">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    {% if recent_students %}
+    <table>
+      <thead><tr><th>Name</th><th>Class</th></tr></thead>
+      <tbody>
+      {% for s in recent_students %}
+      <tr>
+        <td><a href="{{ url_for('student_profile', id=s.id) }}"><i class="fas fa-user" style="color:var(--kpr-blue-light);margin-right:6px"></i>{{ s.name }}</a></td>
+        <td>{{ s.school_class.display_name }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-users"></i><h3>No students yet</h3></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Campus Life Section -->
+<div class="grid-3" style="margin-top:24px">
+  <div class="card" style="padding:0;overflow:hidden">
+    <img src="{{ url_for('static', filename='images/students-campus.png') }}" alt="Campus Life"
+         style="width:100%;height:140px;object-fit:cover">
+    <div style="padding:16px">
+      <h3 style="font-size:0.9rem;margin-bottom:4px"><i class="fas fa-users" style="color:var(--kpr-blue-light);margin-right:6px"></i>Campus Life</h3>
+      <p style="font-size:0.78rem;color:var(--text-muted)">Vibrant student community at KPRIET</p>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <img src="{{ url_for('static', filename='images/classroom.png') }}" alt="Academics"
+         style="width:100%;height:140px;object-fit:cover">
+    <div style="padding:16px">
+      <h3 style="font-size:0.9rem;margin-bottom:4px"><i class="fas fa-book-reader" style="color:var(--kpr-green);margin-right:6px"></i>Academics</h3>
+      <p style="font-size:0.78rem;color:var(--text-muted)">World-class teaching & learning</p>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <img src="{{ url_for('static', filename='images/library.png') }}" alt="Library"
+         style="width:100%;height:140px;object-fit:cover">
+    <div style="padding:16px">
+      <h3 style="font-size:0.9rem;margin-bottom:4px"><i class="fas fa-landmark" style="color:var(--orange);margin-right:6px"></i>Resources</h3>
+      <p style="font-size:0.78rem;color:var(--text-muted)">Modern library & research facilities</p>
+    </div>
+  </div>
+</div>
+
+{% if today_present + today_absent + today_late > 0 %}
+<script>
+new Chart(document.getElementById('attChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Present', 'Absent', 'Late'],
+    datasets: [{
+      data: [{{ today_present }}, {{ today_absent }}, {{ today_late }}],
+      backgroundColor: ['#22c55e', '#ef4444', '#f59e0b'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#a0aec0', padding: 16 } } },
+    cutout: '65%'
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

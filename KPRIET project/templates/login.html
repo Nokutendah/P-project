@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — KPRIET Management Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="login-page">
+  <!-- Left Panel: Campus Image + Branding -->
+  <div class="login-left">
+    <img src="{{ url_for('static', filename='images/campus.png') }}" alt="KPRIET Campus" class="campus-bg">
+    <div class="campus-overlay"></div>
+    <div class="login-left-content">
+      <img src="{{ url_for('static', filename='images/kpriet-logo.png') }}" alt="KPRIET Logo">
+      <h1>KPR Institute of<br>Engineering & Technology</h1>
+      <p>Autonomous Institution · NAAC Accredited · Coimbatore</p>
+      <div class="campus-features">
+        <div class="campus-feat">
+          <i class="fas fa-user-graduate"></i>
+          <span>5000+ Students</span>
+        </div>
+        <div class="campus-feat">
+          <i class="fas fa-flask"></i>
+          <span>Modern Labs</span>
+        </div>
+        <div class="campus-feat">
+          <i class="fas fa-trophy"></i>
+          <span>NAAC A++</span>
+        </div>
+        <div class="campus-feat">
+          <i class="fas fa-building-columns"></i>
+          <span>Autonomous</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Login Form -->
+  <div class="login-right">
+    <div class="login-box">
+      <div class="brand-small">
+        <img src="{{ url_for('static', filename='images/kpriet-logo.png') }}" alt="KPRIET">
+        <h2>Management Portal</h2>
+        <p>Sign in to access the KPRIET admin dashboard</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}" style="margin-bottom:16px">
+        <i class="fas fa-exclamation-circle"></i> {{ msg }}
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <form method="POST">
+        <div class="form-group">
+          <label for="username"><i class="fas fa-user"></i> Username</label>
+          <input type="text" id="username" name="username" class="form-control"
+                 placeholder="Enter your username" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="password"><i class="fas fa-lock"></i> Password</label>
+          <input type="password" id="password" name="password" class="form-control"
+                 placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="login-btn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+      <div class="login-footer">
+        <i class="fas fa-shield-halved"></i> KPRIET — 21st Century Engineering College, Coimbatore
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

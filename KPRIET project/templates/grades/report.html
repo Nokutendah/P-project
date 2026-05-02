@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Report Card · {{ student.name }} — KPRIET{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-file-invoice"></i> Student Report Card</h1>
+  <a href="{{ url_for('student_profile', id=student.id) }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Profile</a>
+</div>
+
+<div class="card" style="margin-bottom:28px">
+  <div class="profile-header" style="margin-bottom:0">
+    <div class="profile-avatar"><i class="fas fa-graduation-cap"></i></div>
+    <div class="profile-info">
+      <h2 style="color:#fff">{{ student.name }}</h2>
+      <div class="meta">
+        <span style="margin-right:16px"><i class="fas fa-hashtag"></i> {{ student.roll_number }}</span>
+        <span><i class="fas fa-school"></i> {{ student.school_class.display_name }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if exams %}
+{% for exam_name, grades in exams.items() %}
+<div class="card report-exam">
+  <div class="card-header">
+    <h3><i class="fas fa-clipboard-list" style="color:var(--kpr-green)"></i> {{ exam_name }} Results</h3>
+    {% set total_obt = grades|map(attribute='marks_obtained')|sum %}
+    {% set total_max = grades|map(attribute='max_marks')|sum %}
+    <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:0.9rem;font-weight:700;color:var(--text-secondary)">Overall:</span>
+        <span class="badge {% if total_max > 0 and (total_obt/total_max*100) >= 60 %}badge-present{% elif total_max > 0 and (total_obt/total_max*100) >= 40 %}badge-late{% else %}badge-absent{% endif %}" style="font-size:0.9rem;padding:6px 14px">
+          {{ "%.1f"|format(total_obt/total_max*100 if total_max > 0 else 0) }}%
+        </span>
+    </div>
+  </div>
+  <div class="table-wrapper" style="border:none">
+    <table>
+      <thead><tr><th>Subject</th><th>Score</th><th>Max</th><th>Percentage</th><th>Performance</th></tr></thead>
+      <tbody>
+      {% for g in grades %}
+      <tr>
+        <td style="font-weight:600"><i class="fas fa-book" style="color:var(--kpr-blue-light);margin-right:6px"></i> {{ g.subject.name }}</td>
+        <td>{{ g.marks_obtained }}</td>
+        <td>{{ g.max_marks }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="progress-bar" style="width:100px">
+              <div class="fill" style="width:{{ g.percentage }}%"></div>
+            </div>
+            <span style="font-weight:600">{{ g.percentage }}%</span>
+          </div>
+        </td>
+        <td>
+          <span class="badge {% if g.percentage >= 75 %}badge-present{% elif g.percentage >= 40 %}badge-late{% else %}badge-absent{% endif %}">
+            <i class="fas {% if g.percentage >= 75 %}fa-award{% elif g.percentage >= 40 %}fa-check{% else %}fa-xmark{% endif %}"></i>
+            {% if g.percentage >= 75 %}Distinction{% elif g.percentage >= 60 %}First Class{% elif g.percentage >= 40 %}Pass{% else %}Needs Improv.{% endif %}
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+      <tr style="font-weight:800;background:rgba(26,58,143,0.25);border-top:2px solid var(--border)">
+        <td>GRAND TOTAL</td>
+        <td>{{ "%.1f"|format(total_obt) }}</td>
+        <td>{{ "%.0f"|format(total_max) }}</td>
+        <td>{{ "%.1f"|format(total_obt/total_max*100 if total_max > 0 else 0) }}%</td>
+        <td style="color:var(--kpr-green-light)">
+            {% if (total_obt/total_max*100) >= 40 %}PROMOTED{% else %}RETAINED{% endif %}
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card empty-state"><i class="fas fa-award"></i><h3>No exam results recorded</h3></div>
+{% endif %}
+{% endblock %}

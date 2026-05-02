@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Grade Entry — KPRIET{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <img src="{{ url_for('static', filename='images/classroom.png') }}" class="header-img" alt="">
+    <i class="fas fa-award"></i> Grade Management
+  </h1>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="position:relative">
+        <i class="fas fa-school" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);z-index:1"></i>
+        <select name="class_id" class="form-control" onchange="this.form.submit()" style="padding-left:36px">
+          <option value="">Select Class</option>
+          {% for c in classes %}
+          <option value="{{ c.id }}" {% if selected_class == c.id|string %}selected{% endif %}>{{ c.display_name }}</option>
+          {% endfor %}
+        </select>
+    </div>
+    {% if subjects %}
+    <div style="position:relative">
+        <i class="fas fa-book" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);z-index:1"></i>
+        <select name="subject_id" class="form-control" onchange="this.form.submit()" style="padding-left:36px">
+          <option value="">Select Subject</option>
+          {% for s in subjects %}
+          <option value="{{ s.id }}" {% if selected_subject == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+    </div>
+    <div style="position:relative">
+        <i class="fas fa-file-pen" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);z-index:1"></i>
+        <input type="text" name="exam_name" class="form-control" placeholder="Exam (e.g. Mid-Term)"
+               value="{{ exam_name }}" style="width:220px;padding-left:36px">
+    </div>
+    <button class="btn btn-secondary" type="submit"><i class="fas fa-filter"></i> Load List</button>
+    {% endif %}
+  </form>
+</div>
+
+{% if students and selected_subject and exam_name %}
+<form method="POST">
+  <input type="hidden" name="class_id" value="{{ selected_class }}">
+  <input type="hidden" name="subject_id" value="{{ selected_subject }}">
+  <input type="hidden" name="exam_name" value="{{ exam_name }}">
+  <div class="card" style="margin-bottom:20px;max-width:300px">
+    <div class="form-group">
+      <label for="max_marks"><i class="fas fa-star" style="color:var(--orange)"></i> Maximum Marks</label>
+      <input type="number" id="max_marks" name="max_marks" class="form-control" value="100">
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Roll No</th><th>Name</th><th>Marks Obtained</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+      {% set eg = existing.get(s.id) %}
+      <tr>
+        <td><i class="fas fa-hashtag" style="color:var(--text-muted);font-size:0.7rem"></i> {{ s.roll_number }}</td>
+        <td><i class="fas fa-user-circle" style="color:var(--kpr-blue-light);margin-right:6px"></i> {{ s.name }}</td>
+        <td>
+          <div style="position:relative;width:140px">
+            <i class="fas fa-pen" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem"></i>
+            <input type="number" name="marks_{{ s.id }}" class="form-control" style="width:100%;padding-left:28px"
+                   step="0.1" min="0" placeholder="0.0"
+                   value="{{ eg.marks_obtained if eg else '' }}">
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="form-actions" style="margin-top:24px">
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Grades</button>
+  </div>
+</form>
+{% elif selected_class and not subjects %}
+<div class="card empty-state"><i class="fas fa-book"></i><h3>No subjects found</h3><p>Add subjects in Classes page</p></div>
+{% elif not selected_class %}
+<div class="card empty-state"><i class="fas fa-hand-pointer"></i><h3>Select Class, Subject & Exam</h3></div>
+{% endif %}
+{% endblock %}

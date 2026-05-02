@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance — KPRIET{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <img src="{{ url_for('static', filename='images/classroom.png') }}" class="header-img" alt="">
+    <i class="fas fa-clipboard-check"></i> Mark Attendance
+  </h1>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="position:relative">
+        <i class="fas fa-school" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);z-index:1"></i>
+        <select name="class_id" class="form-control" id="att-class" onchange="this.form.submit()" style="padding-left:36px">
+          <option value="">Select Class</option>
+          {% for c in classes %}
+          <option value="{{ c.id }}" {% if selected_class == c.id|string %}selected{% endif %}>{{ c.display_name }}</option>
+          {% endfor %}
+        </select>
+    </div>
+    <div style="position:relative">
+        <i class="fas fa-calendar-day" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);z-index:1"></i>
+        <input type="date" name="date" class="form-control" value="{{ att_date }}" onchange="this.form.submit()" style="padding-left:36px">
+    </div>
+  </form>
+</div>
+
+{% if students %}
+<form method="POST">
+  <input type="hidden" name="class_id" value="{{ selected_class }}">
+  <input type="hidden" name="date" value="{{ att_date }}">
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Roll No</th><th>Name</th><th>Attendance Status</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+      {% set cur = existing.get(s.id, '') %}
+      <tr>
+        <td><i class="fas fa-hashtag" style="color:var(--text-muted);font-size:0.7rem"></i> {{ s.roll_number }}</td>
+        <td><i class="fas fa-user-circle" style="color:var(--kpr-blue-light);margin-right:6px"></i> {{ s.name }}</td>
+        <td>
+          <div class="att-options">
+            <label class="opt-present">
+              <input type="radio" name="status_{{ s.id }}" value="Present" {% if cur == 'Present' %}checked{% elif not cur %}checked{% endif %}>
+              <span><i class="fas fa-check-circle"></i> Present</span>
+            </label>
+            <label class="opt-absent">
+              <input type="radio" name="status_{{ s.id }}" value="Absent" {% if cur == 'Absent' %}checked{% endif %}>
+              <span><i class="fas fa-times-circle"></i> Absent</span>
+            </label>
+            <label class="opt-late">
+              <input type="radio" name="status_{{ s.id }}" value="Late" {% if cur == 'Late' %}checked{% endif %}>
+              <span><i class="fas fa-clock"></i> Late</span>
+            </label>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="form-actions" style="margin-top:24px">
+    <button type="submit" class="btn btn-primary" id="save-attendance-btn"><i class="fas fa-save"></i> Submit Attendance</button>
+  </div>
+</form>
+{% elif selected_class %}
+<div class="card empty-state"><i class="fas fa-users"></i><h3>No students in this class</h3></div>
+{% else %}
+<div class="card empty-state"><i class="fas fa-hand-pointer"></i><h3>Select a class to mark attendance</h3></div>
+{% endif %}
+{% endblock %}

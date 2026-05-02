@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Teachers — KPRIET{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <img src="{{ url_for('static', filename='images/classroom.png') }}" class="header-img" alt="">
+    <i class="fas fa-chalkboard-teacher"></i> Teachers
+  </h1>
+  <a href="{{ url_for('teacher_add') }}" class="btn btn-primary" id="add-teacher-btn">
+    <i class="fas fa-plus"></i> Add Teacher
+  </a>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" style="display:flex;gap:12px;align-items:center">
+    <input type="text" name="search" class="form-control" placeholder="🔍 Search by name..."
+           value="{{ search }}" id="search-teachers">
+    <button class="btn btn-secondary" type="submit"><i class="fas fa-search"></i> Search</button>
+  </form>
+</div>
+
+{% if teachers %}
+<div class="table-wrapper">
+  <table>
+    <thead><tr><th>Name</th><th>Subject</th><th>Qualification</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for t in teachers %}
+    <tr>
+      <td><i class="fas fa-user-tie" style="color:var(--kpr-blue-light);margin-right:6px"></i>{{ t.name }}</td>
+      <td><span class="badge badge-present"><i class="fas fa-book"></i> {{ t.subject or '—' }}</span></td>
+      <td><i class="fas fa-graduation-cap" style="color:var(--text-muted);margin-right:4px"></i>{{ t.qualification or '—' }}</td>
+      <td><i class="fas fa-phone" style="color:var(--text-muted);margin-right:4px"></i>{{ t.phone or '—' }}</td>
+      <td><i class="fas fa-envelope" style="color:var(--text-muted);margin-right:4px"></i>{{ t.email or '—' }}</td>
+      <td class="actions">
+        <a href="{{ url_for('teacher_edit', id=t.id) }}" class="btn btn-secondary btn-icon"><i class="fas fa-pen"></i></a>
+        <form method="POST" action="{{ url_for('teacher_delete', id=t.id) }}" onsubmit="return confirm('Delete?')">
+          <button class="btn btn-danger btn-icon"><i class="fas fa-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty-state"><i class="fas fa-chalkboard-teacher"></i><h3>No teachers found</h3></div>
+{% endif %}
+{% endblock %}
